@@ -1,0 +1,145 @@
+// ------------  Paquete e importaciones ------------
+package analizador;
+import java_cup.runtime.*;
+import proyecto1_compi1.Tokens;
+import proyecto1_compi1.Tablas;
+
+
+//------> Codigo para el parser
+//------> Declaracion de variables, funciones y funciones de error
+parser code 
+{:
+    public String resultado = ""; 
+    public void syntax_error(Symbol s)
+    {
+            proyecto1_compi1.Tablas.errores.add(new Tokens("error_sintactico" , s.right ,s.left , (String) s.value));
+            
+            System.err.println("Error Sintactico: "+ s.value + " - Fila: " + s.right + " - Columna: " + s.left + ". Recuperado" );
+    }
+    public void unrecovered_syntax_error(Symbol s) throws java.lang.Exception
+    {
+            proyecto1_compi1.Tablas.errores.add(new Tokens("error_sintactico" , s.right ,s.left , (String) s.value));
+            System.err.println("Error Sintactico: "+ s.value + " - Fila: " + s.right + " - Columna: " + s.left + ". Sin recuperacion." );
+    }
+:}
+
+//------> Codigo para las acciones gramaticales (no tocar)
+action code
+{: 
+
+
+
+ :}
+
+//------> Declaración de terminales
+
+
+// Etiquetas
+terminal String AFD,AP;
+
+//Palabras reservadas para componentes
+terminal String NOMBRE,TRANSICIONES;
+
+//Funciones del lenguaje 
+terminal String VER_AUTOMATAS, DESC;
+
+//Operadores y simbolos
+terminal String IGUAL, FLECHA, COMA, PUNTO_COMA, PIPE, DOS_PUNTOS,MENOR,INVERTIDA;
+terminal String MAYOR; // Para el símbolo >
+terminal String PAREN_IZQ, PAREN_DER, LLAVE_IZQ, LLAVE_DER;
+
+// Literales
+terminal String ENTERO, DECIMAL, CADENA, IDENTIFICADOR , LETRAS;
+
+//------> Declaración de no terminales
+// No terminal principal
+non terminal inicio;
+
+// No terminales para estructuras principales
+non terminal lista_automatas;
+non terminal automata;
+non terminal afd;
+non terminal ap, estructuras3,lista_transicionesAP,transicionAP,lista_opcionesAP, lista_opcionAP;
+non terminal lista_transiciones , transicion , transiciones_afd,lista_opciones, opcion;
+
+// estructura de los automatas
+non terminal estructura, estructuras,estructuras2;  // estructura para el afd y ap
+non terminal expresion;
+non terminal lista_contenido;
+
+
+
+
+//------> Definir Simbolo Inicial
+start with inicio; 
+
+// ------------>  Producciones  <------------
+inicio ::= lista_automatas
+    ;
+
+lista_automatas ::= automata
+    | lista_automatas automata
+    | error
+    ;
+
+automata ::= afd
+    | ap
+    ;
+
+
+
+afd ::= MENOR AFD NOMBRE IGUAL CADENA MAYOR estructuras estructuras2 MENOR INVERTIDA AFD MAYOR
+    ;
+
+ap::= MENOR AP NOMBRE IGUAL CADENA MAYOR estructuras estructuras3 MENOR INVERTIDA AP MAYOR
+    ;
+
+
+estructuras::= estructuras  estructura
+             | estructura
+             ;
+
+estructura::= LETRAS IGUAL LLAVE_IZQ lista_contenido LLAVE_DER PUNTO_COMA
+            ;
+
+estructuras2::= TRANSICIONES DOS_PUNTOS    lista_transiciones
+                ;
+
+estructuras3::= TRANSICIONES DOS_PUNTOS lista_transicionesAP;
+
+
+lista_transicionesAP ::= transicionAP lista_transicionesAP
+                | transicionAP;
+
+transicionAP ::= LETRAS lista_opcionesAP PUNTO_COMA;
+
+lista_opcionesAP::= lista_opcionesAP PIPE lista_opcionAP 
+                | lista_opcionAP
+                ;
+
+lista_opcionAP::= PAREN_IZQ LETRAS PAREN_DER FLECHA PAREN_IZQ LETRAS PAREN_DER COMA LETRAS DOS_PUNTOS PAREN_IZQ LETRAS PAREN_DER;
+
+expresion::= ENTERO 
+           | CADENA
+           | IDENTIFICADOR
+           | LETRAS
+           ;
+
+lista_contenido::= expresion
+                | lista_contenido COMA expresion
+                ;
+
+lista_transiciones ::= transicion lista_transiciones
+                     | transicion
+                     ;
+
+transicion ::= LETRAS FLECHA lista_opciones PUNTO_COMA
+              ;
+
+lista_opciones ::= lista_opciones PIPE opcion
+                 | opcion
+                 ;
+
+opcion ::= ENTERO COMA LETRAS
+         ;
+
